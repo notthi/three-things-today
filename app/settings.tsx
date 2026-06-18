@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Switch, ScrollView, TextInput } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Switch, ScrollView, TextInput, Platform } from 'react-native';
 import { router } from 'expo-router';
 import { useSettings } from '../hooks/useSettings';
 import { useTasks } from '../hooks/useTasks';
 import { useCurrentBoard } from '../hooks/useCurrentBoard';
+import { useRemoveAds } from '../hooks/useRemoveAds';
 import { BOARDS } from '../utils/storage';
 import { hapticLight } from '../utils/sounds';
 
@@ -11,6 +12,7 @@ export default function SettingsScreen() {
   const { settings, updateSettings } = useSettings();
   const { board, resolved } = useCurrentBoard();
   const { resetAllTasks } = useTasks(board);
+  const { removeAds, canPurchase, purchaseRemoveAds, restorePurchases } = useRemoveAds();
   const [rewardText, setRewardText] = useState(settings.rewardText);
   const boardLabel = BOARDS.find(b => b.id === board)?.label ?? '';
 
@@ -180,6 +182,30 @@ export default function SettingsScreen() {
           </View>
         </View>
 
+        {/* 広告（ネイティブのみ） */}
+        {Platform.OS !== 'web' && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>広告</Text>
+            {removeAds ? (
+              <Text style={styles.sectionDescription}>広告を非表示にしています（購入済み）🎉</Text>
+            ) : (
+              <>
+                <TouchableOpacity
+                  style={[styles.linkRow, !canPurchase && styles.linkRowDisabled]}
+                  onPress={purchaseRemoveAds}
+                  disabled={!canPurchase}
+                >
+                  <Text style={styles.linkText}>広告を消す（買い切り）</Text>
+                  <Text style={styles.linkChevron}>›</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={restorePurchases} style={styles.restoreButton}>
+                  <Text style={styles.restoreText}>購入を復元</Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+        )}
+
         {/* 完了履歴 */}
         <View style={styles.section}>
           <TouchableOpacity
@@ -334,10 +360,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     borderRadius: 12,
   },
+  linkRowDisabled: {
+    opacity: 0.5,
+  },
   linkText: {
     fontSize: 16,
     color: '#5D4037',
     fontWeight: '500',
+  },
+  restoreButton: {
+    marginTop: 12,
+    alignItems: 'center',
+  },
+  restoreText: {
+    fontSize: 14,
+    color: '#8B6914',
   },
   linkChevron: {
     fontSize: 22,

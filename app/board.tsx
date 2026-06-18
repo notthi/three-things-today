@@ -16,6 +16,8 @@ import { useCurrentBoard } from '../hooks/useCurrentBoard';
 import StickyNote from '../components/StickyNote';
 import CorkBoard from '../components/CorkBoard';
 import BoardToggle from '../components/BoardToggle';
+import AdBanner from '../components/AdBanner';
+import { useRemoveAds } from '../hooks/useRemoveAds';
 import { hapticLight } from '../utils/sounds';
 import {
   FRAME_WIDTH,
@@ -52,6 +54,8 @@ export default function BoardScreen() {
     hasRemainingSlots,
   } = useTasks(board);
   const { settings } = useSettings();
+  const { removeAds } = useRemoveAds();
+  const adsVisible = !removeAds;
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const noteWidth = getNoteWidth(screenWidth);
   const [positions, setPositions] = useState<Map<string, NotePosition>>(new Map());
@@ -264,10 +268,10 @@ export default function BoardScreen() {
         );
       })}
 
-      {/* 追加ボタン */}
+      {/* 追加ボタン（広告表示中は広告の上に持ち上げる） */}
       {hasRemainingSlots && (
         <TouchableOpacity
-          style={styles.addButton}
+          style={[styles.addButton, adsVisible && styles.bottomLiftedForAd]}
           onPress={() => setShowAddModal(true)}
           activeOpacity={0.8}
         >
@@ -277,7 +281,10 @@ export default function BoardScreen() {
 
       {/* 完了直後の「戻す」スナックバー */}
       {lastCompleted && (
-        <View style={styles.snackbar} pointerEvents="box-none">
+        <View
+          style={[styles.snackbar, adsVisible && styles.bottomLiftedForAd]}
+          pointerEvents="box-none"
+        >
           <View style={styles.snackbarInner}>
             <Text style={styles.snackbarText} numberOfLines={1}>
               ✅ 「{lastCompleted.text}」を完了
@@ -292,6 +299,9 @@ export default function BoardScreen() {
           </View>
         </View>
       )}
+
+      {/* 広告バナー（ネイティブのみ・未購入時のみ表示） */}
+      <AdBanner removeAds={removeAds} />
 
       {/* 完了メッセージ */}
       {showComplete && (
@@ -431,6 +441,10 @@ const styles = StyleSheet.create({
     right: 20,
     alignItems: 'center',
     zIndex: 300,
+  },
+  // 広告バナー表示中に下部UIを持ち上げる量
+  bottomLiftedForAd: {
+    bottom: 110,
   },
   snackbarInner: {
     flexDirection: 'row',
