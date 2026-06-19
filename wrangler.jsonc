@@ -1,0 +1,11 @@
+{
+  "name": "three-things-today-proxy",
+  "main": "cloudflare/three-things-today-proxy.js",
+  "compatibility_date": "2026-06-01",
+  "routes": [
+    {
+      "pattern": "cubic.notthi.com/three-things-today*",
+      "zone_name": "notthi.com"
+    }
+  ]
+}
